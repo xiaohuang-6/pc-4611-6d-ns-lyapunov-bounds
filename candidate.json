@@ -1,0 +1,129 @@
+{
+  "problem": "PC-004611",
+  "problem_number": 4611,
+  "title": "Exact 6D Navier-Stokes bounds, Kolmogorov-flow stability dichotomy, EDQNM triad geometry, and 16-shard resolution audit (partial result)",
+  "claim_type": "partial_result",
+  "which_open_part": "Establishes five verified analytical, primary-source, and forensic-audit results for forced periodic 6D incompressible Navier-Stokes flow on T^6 = [0, 2*pi]^6: (1) Theorem 1: exact constant-power Poincare absorbing ball (E_max = 5/9 at nu=0.090, eps=0.1; shard 8 ends at 99.82% of 5/9), exact 1D-projection integral-scale coefficient c_d = Gamma(d/2)*sqrt(pi)/Gamma((d+1)/2) exposing a 15*pi/32 in [1.47262155, 1.47262156] (47.26%) inflation of PC-4611's 3D-convention Re relative to Re_6, and exact d-dimensional Betchov identity with sharp trace-free enstrophy-production constant 8*sqrt(30)/45 in [0.973728991, 0.973728992] at d=6; (2) Theorem 2: exact identical-forcing twin-perturbation energy identity (delta f = 0), sharp trace-free compression bound sqrt(5/6) in [0.912870929, 0.912870930], sharp Galerkin operator-norm non-chaos thresholds (nu_c^op in [14.3276463, 14.3276464] for N=12, [35.3806079, 35.3806080] for N=16, [0.669432950, 0.669432951] for pure |k|=1), Schur-complement decay bound for |k|=1 flows, exact Liouville phase-space contraction sums (D_12=588240, D_16=8857800), and sharp anisotropic laminar Kolmogorov-flow dichotomy (k_f=1 has lambda=-nu < 0 for all Re > 0; k_f=2 destabilizes at R_c in [4.09780289092, 4.09780289093] via alternating Meshalkin-Sinai continued fractions, with certified sigma_*(5)/nu in [0.380028648, 0.380028649]); (3) Theorem 3: exact EDQNM k <-> p conservation and sharp bounds -4/(3*sqrt(3)) < g_d <= d-1 (d >= 2) for the triad kernel of Clark et al. (2022, arXiv:2105.15163), exact rational negative witness g_6(100,7,96) = -133986699/256000000, exact (d-2) linear scaling of equilateral/orthogonal triads, primary-source audit of arXiv:2105.15163 and arXiv:2512.00449, exact hypercube boundary fractions (86.72% at N=12, 70.00% at N=16), and exact Kolmogorov grid sizing at nu=0.015, eps=0.1 (eta in [0.0762199122, 0.0762199123], requiring N >= 61 for k_c*eta >= 1.5 and N >= 82 for k_c*eta >= 2.0); (4) Theorem 4: exact solve.cpp audit (2/3-rule, Hermitian weights, identical twin forcing, Williamson 2N RK3 stability limit z_min in [-2.512745327, -2.512745326], worst-case stiffness 0.5400, unambiguous lround, and shell-merging distortion in bins b=1,2); and (5) Theorem 5: full SHA-256 and statistical audit of all 16 completed shards (data/results_0..15.json.gz, max|dlam|=2.02e-08), demonstrating a sign reversal at nu=0.020 (Re_6=35.42-37.49: N=12 +0.01836 vs N=16 -0.02072, z_10=+14.76, z_AC=+14.24), an 85.41% collapse at nu=0.015 (+0.08306 to +0.01212, z_10=+35.39, z_AC=+26.89; 11.94x modal-energy inflation at b=7; non-monotonic E[4]/E[3]=1.0705), skewness flip, and 16/16 positive FTLE drift slopes. PC-004611 itself remains OPEN.",
+  "distinct_from": [
+    "PC-2430 (#664): inertial manifolds for prepared 2D hyperviscous flow.",
+    "PC-5493 (#2420 / review #2427): signed SQG transfer and dyadic localization exponent."
+  ],
+  "main_results": {
+    "theorem1_energy_and_betchov": {
+      "Re6_over_Re3": "[0.679061090, 0.679061091]",
+      "Re3_over_Re6": "[1.47262155, 1.47262156]",
+      "E_ceil_nu090": "[0.555555555, 0.555555556]",
+      "Re6_ceil_nu090": "[15.3006749, 15.3006750]",
+      "Cpz_d6": "[0.973728991, 0.973728992]"
+    },
+    "theorem2_lyapunov_and_kolmogorov": {
+      "comp_const_d6": "[0.912870929, 0.912870930]",
+      "N12_D_real": 588240,
+      "N12_sum_k2": 2823576,
+      "N12_nu_c": "[14.3276463, 14.3276464]",
+      "N16_D_real": 8857800,
+      "N16_sum_k2": 106293660,
+      "N16_nu_c": "[35.3806079, 35.3806080]",
+      "nu_c_k1": "[0.669432950, 0.669432951]",
+      "kf1_lambda": "-nu for all Re > 0 (anisotropic laminar shear)",
+      "kf2_Rc": "[4.09780289092, 4.09780289093]",
+      "kf2_sigma_R5": "[0.380028648, 0.380028649]"
+    },
+    "theorem3_edqnm_and_resolution": {
+      "edqnm_g_inf": "[-0.769800359, -0.769800358]",
+      "edqnm_d6_asym": "[6.49519052, 6.49519053]",
+      "edqnm_neg_witness": "-133986699/256000000",
+      "N12_bnd_frac": "[0.867197062, 0.867197063]",
+      "N16_bnd_frac": "[0.700015805, 0.700015806]",
+      "eta_nu015": "[0.0762199122, 0.0762199123]",
+      "Nmin_1p5_nu015": 61,
+      "Nmin_2p0_nu015": 82
+    },
+    "theorem4_solver_audit": {
+      "rk3_zmin": "[-2.512745327, -2.512745326]",
+      "worst_stiffness": 0.54,
+      "dealiasing_N12_kc": 3,
+      "dealiasing_N16_kc": 5
+    },
+    "theorem5_shard_audit": {
+      "shards_verified": 16,
+      "max_lambda_recompute_diff": 2.0167e-08,
+      "positive_drift_slopes": 16,
+      "nu020_sign_reversal_z10": 14.76,
+      "nu020_sign_reversal_zAC": 14.24,
+      "nu015_collapse_pct": 85.41,
+      "nu015_z10": 35.39,
+      "nu015_zAC": 26.89,
+      "nu015_edof_ratio_b7": 11.94
+    }
+  },
+  "honest_limits": [
+    "Does not resolve whether lambda(Re_6) <= 0 holds as Re_6 -> infinity or whether a finite Re_c(6) > 40.4 exists for isotropic 6D Navier-Stokes turbulence.",
+    "Only two grids (N=12, 16) and one seed per (nu, N) are present; at nu=0.015, N=16 achieves only k_c*eta=0.3810 (N >= 61 required for k_c*eta >= 1.5).",
+    "All 16/16 shards exhibit positive FTLE linear drift slopes over t in [24, 144], showing t_spin + t_trans = 24 is insufficient for full equilibration.",
+    "Deterministic constant-power negative-damping forcing (shared between twins) differs from the delta-correlated stochastic forcing of Ho et al. (2026).",
+    "Theorem 2.4 concerns anisotropic laminar Kolmogorov shear flows, not isotropic turbulence; Theorem 2.2 global non-chaos bounds are conservative by orders of magnitude."
+  ],
+  "verification": {
+    "script": "verify.sh",
+    "output": "check_output.txt",
+    "wall_seconds": 0.377,
+    "precision": "FLINT arb 120 decimal digits with exact arf.man_exp() integer floor/ceiling outward rounding, exact Fraction arithmetic, 16-shard SHA-256 and statistical audit, 6/6 adversarial tamper tests",
+    "outward_intervals_checked": 30,
+    "data_archives": [
+      {"path": "data/results_0.json.gz", "gz_sha256": "d8c9f59b857b8356e5db50841276d1a62c6171ff906bf92194614a8cbdb9c194", "raw_sha256": "d46ff110d67f80d4c1e83ce5c6bd853c85038a31f2a321f0d44b0024e1400530"},
+      {"path": "data/results_1.json.gz", "gz_sha256": "33a882f70fb26a16410da379d36eedc04db7641581d058dab35e1b7fa34cf86c", "raw_sha256": "961bdd65efc6d9baf83a87e369195acd64df9412ab5667957fb496a9f9273b18"},
+      {"path": "data/results_2.json.gz", "gz_sha256": "7bc08e9d20ac380d7ae80326a0e52749a59d9925b9c5a4a126fb2faf133dc419", "raw_sha256": "d68d3ad02b68d094afd0a46ac3cccbcc6494283312c3de4b49281d5409c8dae2"},
+      {"path": "data/results_3.json.gz", "gz_sha256": "14e9c9f1a709417d9225fd8f26634988c36787905931bbc5f7af6b964dcb1197", "raw_sha256": "3114f4a9f1c689ce834872891671d7b7d787679c46136bad2118c005e67966f1"},
+      {"path": "data/results_4.json.gz", "gz_sha256": "d7adf122b6ff63ba48a1cf104f52454dd65e834fc46c81d6ba8fb376065d410b", "raw_sha256": "d65e250392237444f23a9c2288f7cc3b1af344e1885ae9856cea0fc699e7caa3"},
+      {"path": "data/results_5.json.gz", "gz_sha256": "0f6071f07ad41c35e387d4c0290390b0e56b27552024396fa0d50b22e23572ee", "raw_sha256": "47f7a14a725f76d86d9fecfe050d1af1557862ed0042493e1f518e846f0b83be"},
+      {"path": "data/results_6.json.gz", "gz_sha256": "4ec27c166e01e3ac4e0c49a6b5ff0a46edd1f9ebca96ce4ad436aa5772feb23f", "raw_sha256": "9b35b998d20dd64b2877d3983b5f18232a01e5f82a00ac78d877cdc85fa219e8"},
+      {"path": "data/results_7.json.gz", "gz_sha256": "6ab2f9c04f887e9031b387f48ae30b3bb91a07022101ca1622aa47ccf78e1d08", "raw_sha256": "fc98cbac9b25b958448f561d45553145d1ae770759264da728847ad3f7857342"},
+      {"path": "data/results_8.json.gz", "gz_sha256": "617b78154696e880219cafbe0d2f39f8791695217f7464228a0dcd9ed53a7a76", "raw_sha256": "a46f312f280c610b4353aff9e05a699cdffb4ddc0510cbe33501dc7496652910"},
+      {"path": "data/results_9.json.gz", "gz_sha256": "e93f6b578098d2ee1b237b5a35bfe6695bb0c03278c541ba11d25b33cca8f948", "raw_sha256": "28a18645a1fe62a23189accdee25de7495acd2624b47131b603777bdfdd02f54"},
+      {"path": "data/results_10.json.gz", "gz_sha256": "116c15f349e1cf7346d5dc07a1e1d56073febb2a6b172ecb5a343b6ffb32aa42", "raw_sha256": "46549b89c47c2e5078a0b4527c70262a46226c2876db7fbd0f075d6d18f20cf4"},
+      {"path": "data/results_11.json.gz", "gz_sha256": "d462c4ee4d07128e091cfa4f59e90fc34e411cef90b84dfe9749cbff9cea1cea", "raw_sha256": "3791ee8a19395cf131a209c50aea85d1d23e36d18fd63c092f3120041b9e039b"},
+      {"path": "data/results_12.json.gz", "gz_sha256": "68e30bc073f4ee1bc854917eb6bdbbf39a8ae26fe4a1d0a9804f575824993112", "raw_sha256": "c8de7ba47d0a440ad4fe75f122764d2a714afb5c8284c16c7691ff9f180b3efc"},
+      {"path": "data/results_13.json.gz", "gz_sha256": "e2651c921111640ef9eeb3345c737d4c59863d178983514963c59aa3131ccf68", "raw_sha256": "a3e8076c61ce3eda9afdb267623582af2056c81db85e930a0fc92aaa0632ce46"},
+      {"path": "data/results_14.json.gz", "gz_sha256": "fba72e328e83fdcc507ea659b5fa7550a65ba84f652584d11243134a24cd3d28", "raw_sha256": "e190df5058bdd51d80eb76c388b76a611ba48e40188744e13a1d0d72444afc20"},
+      {"path": "data/results_15.json.gz", "gz_sha256": "b61f3952e0248fe7ee4477a097a87cf0c091fd1ca928510ab1654edc50fd06e4", "raw_sha256": "c962e3068ae3c9e30053032416e6932a2f823329b4bc655dda5f244bd38cf10e"}
+    ]
+  },
+  "references": [
+    "https://doi.org/10.1017/jfm.2021.878",
+    "https://arxiv.org/abs/2105.15163",
+    "https://doi.org/10.1103/5PX6-BH56",
+    "https://arxiv.org/abs/2512.00449",
+    "https://doi.org/10.1103/PhysRevLett.120.024101",
+    "https://doi.org/10.1017/S0022112056000317",
+    "https://doi.org/10.1016/0375-9601(79)90653-4",
+    "https://doi.org/10.1016/0021-8928(62)90149-1",
+    "https://doi.org/10.1007/BF01212343",
+    "https://doi.org/10.1103/PhysRevA.17.747"
+  ],
+  "files": [
+    "README.md",
+    "proof.md",
+    "verify.py",
+    "verify.sh",
+    "check_output.txt",
+    "log.md",
+    "candidate.json",
+    "data/results_0.json.gz",
+    "data/results_1.json.gz",
+    "data/results_2.json.gz",
+    "data/results_3.json.gz",
+    "data/results_4.json.gz",
+    "data/results_5.json.gz",
+    "data/results_6.json.gz",
+    "data/results_7.json.gz",
+    "data/results_8.json.gz",
+    "data/results_9.json.gz",
+    "data/results_10.json.gz",
+    "data/results_11.json.gz",
+    "data/results_12.json.gz",
+    "data/results_13.json.gz",
+    "data/results_14.json.gz",
+    "data/results_15.json.gz"
+  ]
+}

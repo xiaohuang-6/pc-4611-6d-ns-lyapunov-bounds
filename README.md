@@ -1,0 +1,40 @@
+# PC-004611 — Exact 6D Navier–Stokes Bounds, Kolmogorov-Flow Stability Dichotomy, EDQNM Triad Audit, and 16-Shard Verification (Partial Result)
+
+This package presents a **partial result** for **PC-004611** (*Persistence of non-chaotic turbulence versus high-Reynolds-number onset of positive Lyapunov exponents in six-dimensional Navier-Stokes flow*). It combines five rigorous analytical, primary-source, and numerical-audit theorems with a complete SHA-256 and statistical verification of all 16 completed HPC shards (`N = 12, 16`, eight viscosities `nu in [0.015, 0.090]`).
+
+## Key Results
+
+1. **Theorem 1 (Energy balance, integral-scale mismatch & Betchov constant):** Proves the exact constant-power Poincaré absorbing ball ($\limsup E \le \varepsilon_{\mathrm{in}}/(2\nu) = 5/9$ at $\nu = 0.090, \varepsilon_{\mathrm{in}} = 0.1$; shard 8 ends at $99.82\%$ of $5/9$), the exact 1D-projection integral-scale coefficient $c_d = \Gamma(d/2)\sqrt{\pi}/\Gamma((d+1)/2)$ revealing a **$15\pi/32 \in [1.47262155, 1.47262156]$ ($47.26\%$)** Reynolds-number inflation in `PC-4611`'s 3D-convention `Re` relative to $\mathrm{Re}_6$, and the exact $d$-dimensional Betchov identity with sharp enstrophy-production constant $8\sqrt{30}/45 \in [0.973728991, 0.973728992]$ at $d = 6$.
+2. **Theorem 2 (Twin-Lyapunov bounds, Liouville trace & Kolmogorov dichotomy):** Establishes the exact identical-forcing perturbation energy identity ($\delta\mathbf{f} = 0$), sharp trace-free compression factor $\sqrt{5/6} \in [0.912870929, 0.912870930]$, sharp Galerkin operator-norm non-chaos thresholds ($\nu_c^{\mathrm{op}} \in [14.3276463, 14.3276464]$ at $N=12$; $[35.3806079, 35.3806080]$ at $N=16$; $[0.669432950, 0.669432951]$ for pure $|\mathbf{k}|=1$), Schur-complement decay rate for $|\mathbf{k}|=1$ flows, exact Liouville phase-space contraction sums ($D_{12}=588{,}240$, $D_{16}=8{,}857{,}800$), and a sharp laminar **Kolmogorov-flow linear-stability dichotomy** on $\mathbb{T}^6$: $k_f = 1$ satisfies $\lambda = -\nu < 0$ for all $\mathrm{Re} > 0$, whereas $k_f = 2$ destabilizes at $R_c \in [4.09780289092, 4.09780289093]$ (certified via alternating Meshalkin–Sinai continued fractions; $\sigma_*(5)/\nu \in [0.380028648, 0.380028649]$).
+3. **Theorem 3 (EDQNM triad kernel, primary-source audit & grid sizing):** Proves exact $k \leftrightarrow p$ conservation and the sharp bounds $-\frac{4}{3\sqrt{3}} < g_d(\alpha,\beta,\gamma) \le d - 1$ ($d \ge 2$) for the EDQNM kernel of Clark et al. (2022, `arXiv:2105.15163`), with rational negative witness $g_6(100,7,96) = -133986699/256000000$, linear $(d-2)$ scaling of equilateral/orthogonal triads, and exact hypercube boundary fractions ($86.72\%$ at $N=12$, $70.00\%$ at $N=16$). At $\nu=0.015, \varepsilon_{\mathrm{in}}=0.1$, $\eta \in [0.0762199122, 0.0762199123]$, requiring $N \ge 61$ ($3{,}071\times$ larger than $16^6$) for $k_c\eta \ge 1.5$ and $N \ge 82$ for $k_c\eta \ge 2.0$.
+4. **Theorem 4 (`solve.cpp` numerical audit):** Verifies exact 2/3-rule dealiasing ($k_c(12)=3$, $k_c(16)=5$), Hermitian weights, identical-forcing twin advancement, exact Williamson 2N RK3 stability limit $z_{\min} \in [-2.512745327, -2.512745326]$ (worst-case stiffness $0.5400$), unambiguous `lround`, and shell-merging distortion in bins `b = 1, 2`.
+5. **Theorem 5 (16-shard forensic audit):** All 16 archived shards pass SHA-256, completion, zero-NaN/Inf/null, and internal-consistency checks ($\max|\Delta\lambda| = 2.02\times 10^{-8}$). At $\nu = 0.020$ ($\mathrm{Re}_6 = 35.42\text{--}37.49$, below Ho et al. 2026's $\mathrm{Re}_6 = 40.4$), refining $N: 12 \to 16$ **reverses the sign of $\lambda$** from $+0.01836$ (`f>0 = 1.000`) to $-0.02072$ (`f>0 = 0.018`, $z_{10} = +14.76$, $z_{\mathrm{AC}} = +14.24$). At $\nu = 0.015$ ($\mathrm{Re}_6 = 45.68\text{--}46.20$), $\lambda$ **collapses by $85.41\%$** ($+0.08306 \to +0.01212$, $z_{10} = +35.39$, $z_{\mathrm{AC}} = +26.89$), while $N=12$ exhibits non-monotonic pile-up ($E[4]/E[3] = 1.0705$, $11.94\times$ modal-energy inflation at $b=7$) and $N=16$ remains severely under-resolved ($k_c\eta = 0.3810$, $12.03\%$ energy at $b \ge k_c$, upward drift $+0.00976 \to +0.01447$).
+
+## Verification
+
+Requires Python 3 and `python-flint` (`flint.arb`). No C++ compiler or extra numerical stack is needed.
+
+```sh
+sh verify.sh
+```
+
+`sh verify.sh` runs in **~0.38 seconds**, checks all 16 compressed shards and all five theorems (30 strictly non-degenerate outward-rounded `arb` intervals at 120 digits), and outputs `SUMMARY_JSON` with `"status": "PASS"`, matching `check_output.txt` byte-for-byte. Run `sh verify.sh --tamper-test` to verify all 6 adversarial tamper checks are rejected.
+
+## Files
+
+- `README.md` — overview and reproduction instructions
+- `proof.md` — full proofs, literature/typo audit, distinctness note, 16-shard table, honest limits, and verified references
+- `verify.py` — standalone pure-Python + 120-digit FLINT `arb` verifier (`--tamper-test` included)
+- `verify.sh` — single-command verifier wrapper
+- `check_output.txt` — exact stdout of `sh verify.sh`
+- `log.md` — concise chronological research and verification log
+- `candidate.json` — machine-readable summary and 16-shard SHA-256 manifest
+- `data/results_0.json.gz` .. `data/results_15.json.gz` — deterministically gzipped benchmark archive (64,131 bytes total gzipped / 165,857 bytes raw)
+
+## Honest Limits
+
+**PC-004611 remains OPEN.** This partial result does not determine the asymptotic sign of $\lambda(\mathrm{Re}_6)$ as $\mathrm{Re}_6 \to \infty$ for isotropic 6D Navier–Stokes turbulence, does not perform $N \ge 32$ convergence runs, and does not prove 6D global regularity. All apparent positive $\lambda$ values in the $N = 12, 16$ dataset are confounded by severe under-resolution, high-$k$ spectral pile-up, and positive FTLE drift across all 16/16 shards.
+
+## License
+
+Original text and data are offered under CC BY 4.0 and original code under Apache-2.0. External sources remain subject to their own terms.

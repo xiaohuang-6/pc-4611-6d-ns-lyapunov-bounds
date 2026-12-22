@@ -1,0 +1,72 @@
+=== Archive Integrity: 16/16 shards verified (gz/raw SHA-256 OK, 0 NaN/Inf/null) ===
+=== Theorem 1: Exact Energy Balance, Integral Scale & Betchov Constant ===
+  c_3 = pi/2, c_6 = 16/15, L_6/L_3 = Re_6/Re_3 = 32/(15*pi) in [0.679061090, 0.679061091]
+  Re_3/Re_6 = 15*pi/32 in [1.47262155, 1.47262156]
+  Poincare ceiling (nu=0.090, eps=0.1): E_max = 5/9 in [0.555555555, 0.555555556], L_6,max = 16/5 = 3.2, L_3,max = 3*pi/2 in [4.71238898, 4.71238899]
+  Re_6,max(nu=0.090) in [15.3006749, 15.3006750], Re_3,max(nu=0.090) in [22.5321037, 22.5321038]
+  Shard 8 (N=16, nu=0.090): E_end=0.554551 (99.82% of 5/9), L_3=4.6115 (97.86% of 3*pi/2)
+  Betchov P_Z constant: d=2 -> 0, d=3 -> 2*sqrt(6)/9 in [0.544331053, 0.544331054], d=6 -> 8*sqrt(30)/45 in [0.973728991, 0.973728992] (ratio 4/sqrt(5) in [1.78885438, 1.78885439])
+  Matrix identity check: tr(A^3) == tr(S^3)+3tr(SW^2) and tr(A^2 A^T) == tr(S^3)-tr(SW^2) [EXACT]
+
+=== Theorem 2: Twin-Lyapunov Bounds, Liouville Trace & Kolmogorov Dichotomy ===
+  Compression constant sqrt((d-1)/d): d=3 -> sqrt(2/3) in [0.816496580, 0.816496581], d=6 -> sqrt(5/6) in [0.912870929, 0.912870930]
+  N=12 (kc=3): |K|=117648, D_real=588240, sum|k|^2=2823576, mean|k|^2 in [24.0002039, 24.0002040], nu_c(op) in [14.3276463, 14.3276464]
+  N=16 (kc=5): |K|=1771560, D_real=8857800, sum|k|^2=106293660, mean|k|^2 in [60.0000338, 60.0000339], nu_c(op) in [35.3806079, 35.3806080]
+  Pure |k|=1 multi-mode (|K_1|=12): nu_c1 = (3*eps)^(1/3) in [0.669432950, 0.669432951]
+  Schur rate at s/nu=1/2: gamma/nu = (5-sqrt(5))/4 in [0.690983005, 0.690983006] (> naive 1/2)
+  k_f=1 Kolmogorov flow (u_*=U_0 sin(x_2) e_1): lambda(u_*) = -nu for ALL Re > 0 (exact mode w=e^{-nu t}cos(x_1)e_2 verified)
+  k_f=2 alternating R_c bounds: M=1:[4.082482904, 4.082482905], M=2:[4.097872919, 4.097872920], M=3:[4.097802789, 4.097802790], M=4:[4.097802890, 4.097802891]
+  k_f=2 Kolmogorov flow (alpha=1): M=1 bound sqrt(50/3) in [4.08248290, 4.08248291]
+  k_f=2 R_c (alternating M=47,48) in [4.09780289092, 4.09780289093]
+  k_f=2 certified sigma_*(R=5)/nu in [0.380028648, 0.380028649] (eigenmode residual < 1e-40)
+
+=== Theorem 3: EDQNM Triad Geometry, Mode Counts & Resolution Sizing ===
+  EDQNM kernel g_d: inf = -4/(3*sqrt(3)) in [-0.769800359, -0.769800358] (all d>=1), sup = d-1 (d>=2); d=6 ratio in [6.49519052, 6.49519053]
+  Rational witness (100,7,96): g_6 = -133986699/256000000 (< 0) [EXACT]
+  Linear scaling: b_eq^(d) = 3(d-2)/8, b_orth^(d)(p=q) = (d-2)/4 (vanish at d=2) [EXACT]
+  k <-> p symmetry of kernel (k/pq)*(p/2k)*g_d verified [EXACT]
+  Hypercube N=12 (kc=3): |K|=117648, boundary=102024 ([0.867197062, 0.867197063]), forced(|k|<=2)=484, |k|=1:12
+  Hypercube N=16 (kc=5): |K|=1771560, boundary=1240120 ([0.700015805, 0.700015806]), forced(|k|<=2)=484, |k|=1:12
+  Kolmogorov eta(nu=0.015, eps=0.1) in [0.0762199122, 0.0762199123]
+  Required dealiased grid: k_c*eta>=1.5 -> k_c=20, N>=61 (51,520,374,361 pts; 3071x 16^6, 17254x 12^6); k_c*eta>=2.0 -> k_c=27, N>=82 (304,006,671,424 pts)
+
+=== Theorem 4: solve.cpp Numerical Audit (2/3-Rule, RK3, lround) ===
+  2/3-rule N=12: kc=3, 3*kc=9 < N=12, k_max_corner=sqrt(54)=7.3485
+  2/3-rule N=16: kc=5, 3*kc=15 < N=16, k_max_corner=sqrt(150)=12.2474
+  Williamson 2N RK3: R(z)=1+z+z^2/2+z^3/6 [EXACT], z_min in [-2.512745327, -2.512745326]
+  Worst-case corner viscous stiffness (N=16, nu=0.090, dt=0.04): |z| = 0.5400 << 2.5127
+  lround(|k|) merging: bin b=1 holds |k|^2=[1, 2] (max L_int weight inflation sqrt(2)=1.4142); bin b=2 holds |k|^2=[3, 4, 5, 6] (range [0.8660, 1.2247])
+
+=== Theorem 5: Complete 16-Shard Forensic Audit ===
+  i= 0 N=12 nu=0.090 Re3=17.28 Re6=11.73 kc*eta=0.8814 lam=-0.10534+/-0.00759(ac:0.00775) tau_int=26.2 lTE0=-0.3972 E(>=kc)/E=1.211e-03 skew=+0.53
+  i= 1 N=12 nu=0.065 Re3=23.65 Re6=16.06 kc*eta=0.6891 lam=-0.07919+/-0.01356(ac:0.01586) tau_int=32.3 lTE0=-0.3224 E(>=kc)/E=3.717e-02 skew=+0.47
+  i= 2 N=12 nu=0.050 Re3=23.39 Re6=15.88 kc*eta=0.5642 lam=-0.09221+/-0.00232(ac:0.00257) tau_int=13.6 lTE0=-0.2919 E(>=kc)/E=9.994e-02 skew=-0.11
+  i= 3 N=12 nu=0.040 Re3=34.31 Re6=23.30 kc*eta=0.4771 lam=-0.05936+/-0.00455(ac:0.00459) tau_int=18.7 lTE0=-0.2410 E(>=kc)/E=1.281e-01 skew=+0.26
+  i= 4 N=12 nu=0.032 Re3=35.76 Re6=24.28 kc*eta=0.4038 lam=-0.05204+/-0.00257(ac:0.00320) tau_int=15.7 lTE0=-0.1873 E(>=kc)/E=1.881e-01 skew=+0.02
+  i= 5 N=12 nu=0.025 Re3=43.06 Re6=29.24 kc*eta=0.3354 lam=-0.02388+/-0.00196(ac:0.00166) tau_int=15.5 lTE0=-0.0876 E(>=kc)/E=2.555e-01 skew=+0.21
+  i= 6 N=12 nu=0.020 Re3=52.15 Re6=35.42 kc*eta=0.2837 lam=+0.01836+/-0.00115(ac:0.00124) tau_int=12.7 lTE0=+0.0704 E(>=kc)/E=3.154e-01 skew=+0.34
+  i= 7 N=12 nu=0.015 Re3=67.27 Re6=45.68 kc*eta=0.2286 lam=+0.08306+/-0.00114(ac:0.00115) tau_int=12.6 lTE0=+0.3397 E(>=kc)/E=3.728e-01 skew=+0.47
+  i= 8 N=16 nu=0.090 Re3=20.21 Re6=13.72 kc*eta=1.4690 lam=-0.10691+/-0.00247(ac:0.00288) tau_int=17.4 lTE0=-0.5116 E(>=kc)/E=3.041e-07 skew=-0.71
+  i= 9 N=16 nu=0.065 Re3=21.92 Re6=14.88 kc*eta=1.1454 lam=-0.08765+/-0.00523(ac:0.00617) tau_int=25.1 lTE0=-0.3157 E(>=kc)/E=1.215e-03 skew=-0.36
+  i=10 N=16 nu=0.050 Re3=26.47 Re6=17.97 kc*eta=0.9419 lam=-0.07820+/-0.00569(ac:0.00635) tau_int=24.3 lTE0=-0.2825 E(>=kc)/E=4.375e-03 skew=-0.48
+  i=11 N=16 nu=0.040 Re3=31.42 Re6=21.34 kc*eta=0.7952 lam=-0.06687+/-0.00247(ac:0.00249) tau_int=16.2 lTE0=-0.2440 E(>=kc)/E=1.256e-02 skew=+0.03
+  i=12 N=16 nu=0.032 Re3=38.62 Re6=26.22 kc*eta=0.6737 lam=-0.05135+/-0.00295(ac:0.00333) tau_int=16.5 lTE0=-0.1967 E(>=kc)/E=2.069e-02 skew=-0.66
+  i=13 N=16 nu=0.025 Re3=45.76 Re6=31.07 kc*eta=0.5597 lam=-0.03901+/-0.00295(ac:0.00416) tau_int=30.7 lTE0=-0.1489 E(>=kc)/E=3.862e-02 skew=-0.65
+  i=14 N=16 nu=0.020 Re3=55.21 Re6=37.49 kc*eta=0.4732 lam=-0.02072+/-0.00238(ac:0.00245) tau_int=15.4 lTE0=-0.0805 E(>=kc)/E=7.184e-02 skew=-0.66
+  i=15 N=16 nu=0.015 Re3=68.04 Re6=46.20 kc*eta=0.3810 lam=+0.01212+/-0.00165(ac:0.00238) tau_int=36.0 lTE0=+0.0470 E(>=kc)/E=1.203e-01 skew=-0.77
+  Internal consistency: max|dlam|=2.02e-08, max|derr10|=8.16e-09, max|dkm_eta(mean)|=1.17e-03, positive_slopes=16/16
+  Pairwise N=12 vs N=16 resolution comparison:
+    nu=0.090: dlam=+0.00157, z_10=+0.20, z_AC=+0.19
+    nu=0.065: dlam=+0.00846, z_10=+0.58, z_AC=+0.50
+    nu=0.050: dlam=-0.01402, z_10=-2.28, z_AC=-2.05
+    nu=0.040: dlam=+0.00751, z_10=+1.45, z_AC=+1.44
+    nu=0.032: dlam=-0.00069, z_10=-0.18, z_AC=-0.15
+    nu=0.025: dlam=+0.01512, z_10=+4.26, z_AC=+3.38
+    nu=0.020: dlam=+0.03908, z_10=+14.76, z_AC=+14.24
+    nu=0.015: dlam=+0.07094, z_10=+35.39, z_AC=+26.89
+  Sign reversal nu=0.020: N=12 +0.01836 (Re6=35.42, f>0=1.000) vs N=16 -0.02072 (Re6=37.49, f>0=0.018), z_10=+14.76, z_AC=+14.24
+  Collapse nu=0.015: 85.41% drop (+0.08306 -> +0.01212), non-monotone N=12 E[4]/E[3]=1.0705
+  Modal energy inflation e_dof(N=12)/e_dof(N=16) at nu=0.015: b=4:2.15x, b=5:5.07x, b=6:8.93x, b=7:11.94x
+  Shard 15 (N=16, nu=0.015) drift: h1=+0.00976, h2=+0.01447, se_ac/se_10=1.439
+
+SUMMARY_JSON {"max_lambda_recompute_diff": 2.0167e-08, "nu015_collapse_pct": 85.41, "nu015_edof_ratio_b7": 11.94, "nu015_z10": 35.39, "nu015_zAC": 26.89, "nu020_sign_reversal_z10": 14.76, "nu020_sign_reversal_zAC": 14.24, "outward_intervals_checked": 30, "positive_drift_slopes": 16, "precision_dps": 120, "problem": "PC-004611", "shards_verified": 16, "status": "PASS", "theorem1_Cpz_d6": "[0.973728991, 0.973728992]", "theorem1_E_ceil_nu090": "[0.555555555, 0.555555556]", "theorem1_Re3_over_Re6": "[1.47262155, 1.47262156]", "theorem1_Re6_ceil_nu090": "[15.3006749, 15.3006750]", "theorem1_Re6_over_Re3": "[0.679061090, 0.679061091]", "theorem2_N12_D_real": 588240, "theorem2_N12_nu_c": "[14.3276463, 14.3276464]", "theorem2_N12_sum_k2": 2823576, "theorem2_N16_D_real": 8857800, "theorem2_N16_nu_c": "[35.3806079, 35.3806080]", "theorem2_N16_sum_k2": 106293660, "theorem2_comp_const_d6": "[0.912870929, 0.912870930]", "theorem2_kf2_Rc": "[4.09780289092, 4.09780289093]", "theorem2_kf2_sigma_R5": "[0.380028648, 0.380028649]", "theorem2_nu_c_k1": "[0.669432950, 0.669432951]", "theorem3_N12_bnd_frac": "[0.867197062, 0.867197063]", "theorem3_N16_bnd_frac": "[0.700015805, 0.700015806]", "theorem3_Nmin_1p5_nu015": 61, "theorem3_Nmin_2p0_nu015": 82, "theorem3_edqnm_d6_asym": "[6.49519052, 6.49519053]", "theorem3_edqnm_g_inf": "[-0.769800359, -0.769800358]", "theorem3_edqnm_neg_witness": "-133986699/256000000", "theorem3_eta_nu015": "[0.0762199122, 0.0762199123]", "theorem4_rk3_zmin": "[-2.512745327, -2.512745326]", "theorem4_worst_stiffness": 0.54}
