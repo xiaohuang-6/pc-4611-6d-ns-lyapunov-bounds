@@ -5,9 +5,12 @@ Problem: Persistence of non-chaotic turbulence versus high-Reynolds-number
 onset of positive Lyapunov exponents in six-dimensional Navier-Stokes flow.
 
 Verifies:
-  1. Archive integrity: SHA-256 (gzipped & raw), completion status, zero NaN/Inf,
-     and parameter consistency across all 16 archived HPC shards
-     (data/results_0..15.json.gz).
+  1. Archive & solver integrity: SHA-256 (gzipped & raw), completion status,
+     zero NaN/Inf, and parameter consistency across all 16 archived auxiliary
+     simulation shards (data/results_0..15.json.gz), plus SHA-256 and exact
+     Theorem 4 source-line assertions on the bundled auxiliary solver solve.cpp
+     (distinct from the PC-4611 problem entry and cited papers, which list no
+     solver/runs and already use c_6 = 16/15).
   2. Theorem 1: Exact d-dimensional constant-power forcing Poincaré absorbing
      ball and Reynolds ceilings, 1D-projection integral-scale coefficient
      c_d = Gamma(d/2)*sqrt(pi)/Gamma((d+1)/2), exact conversion ratio
@@ -28,7 +31,9 @@ Verifies:
      all d >= 2, exact rational negative witness (k,p,q)=(100,7,96), exact
      triad-angle concentration moments, exact hypercube mode counts via integer
      polynomial multiplication (N=12,16), and Kolmogorov resolution grid sizing.
-  5. Theorem 4: Exact solve.cpp audit — 2/3-rule dealiasing, Williamson 2N RK3
+  5. Theorem 4: Bundled auxiliary solver solve.cpp SHA-256 and line-level
+     audit — 2/3-rule dealiasing, Hermitian weights, divergence-form
+     nonlinearity, identical-forcing twin advancement, Williamson 2N RK3
      stability polynomial & real-axis limit enclosure, worst-case viscous CFL
      ratios across all 16 runs, proof of no half-integer sqrt(k^2) ambiguity
      for lround, and exact shell-merging distortion ranges for bin b=1,2.
@@ -42,7 +47,7 @@ All rigorous real enclosures use FLINT arb at 120 decimal digits with strictly
 outward, non-degenerate decimal rounding derived from exact arf.man_exp()
 dyadic endpoints via integer floor/ceiling division.
 
-Pass --tamper-test to run 6 substantive adversarial mutation checks.
+Pass --tamper-test to run 7 substantive adversarial mutation checks.
 """
 
 from __future__ import annotations
@@ -80,6 +85,40 @@ EXPECTED_ARCHIVES = [
     ("data/results_13.json.gz", "e2651c921111640ef9eeb3345c737d4c59863d178983514963c59aa3131ccf68", "a3e8076c61ce3eda9afdb267623582af2056c81db85e930a0fc92aaa0632ce46", 13),
     ("data/results_14.json.gz", "fba72e328e83fdcc507ea659b5fa7550a65ba84f652584d11243134a24cd3d28", "e190df5058bdd51d80eb76c388b76a611ba48e40188744e13a1d0d72444afc20", 14),
     ("data/results_15.json.gz", "b61f3952e0248fe7ee4477a097a87cf0c091fd1ca928510ab1654edc50fd06e4", "c962e3068ae3c9e30053032416e6932a2f823329b4bc655dda5f244bd38cf10e", 15),
+]
+
+EXPECTED_SOLVE_CPP = (
+    "solve.cpp",
+    "9c005d3ed4c0a90bedf925e0ba0145c9b92571bf4c4a4db986ea1864873e54a8",
+)
+
+EXPECTED_SOLVE_LINES = [
+    (57, "int kc = N / 3;"),
+    (58, "if (3 * kc >= N) kc = (N - 1) / 3;"),
+    (75, "MASK[m] = ok && k2 > 0;"),
+    (76, "WGT[m] = (idx[5] == 0 || idx[5] == N / 2) ? 1 : 2;"),
+    (176, "const Field& ref = driver ? *driver : u;"),
+    (178, "double alpha = (Ef > 1e-300 && P.eps > 0) ? P.eps / (2.0 * Ef) : 0.0;"),
+    (185, "if (K2[m] <= kf2) qi[m] += dt * alpha * ref.c[i][m];"),
+    (188, "const double inv = 1.0 / (double)R;"),
+    (201, "cd w = -I * s * cw[m];"),
+    (206, "project(q);"),
+    (214, "static const double RA[3] = {0.0, -5.0 / 9.0, -153.0 / 128.0};"),
+    (215, "static const double RB[3] = {1.0 / 3.0, 15.0 / 16.0, 8.0 / 15.0};"),
+    (257, "int b = (int)std::lround(std::sqrt((double)K2[m]));"),
+    (307, "L = M_PI / (2.0 * U * U) * s1;  // 3D-convention integral scale"),
+    (308, "Re = U * L / P.nu;"),
+    (309, "eta = std::pow(P.nu * P.nu * P.nu / std::max(epsd, 1e-300), 0.25);"),
+    (310, "int kc = N / 3; if (3 * kc >= N) kc = (N - 1) / 3;"),
+    (311, "kmeta = kc * eta;"),
+    (345, "size_t st = S.lam_windows.size() > 2000 ? S.lam_windows.size() - 2000 : 0;"),
+    (381, "int kc = N / 3; if (3 * kc >= N) kc = (N - 1) / 3;"),
+    (382, "double dt_visc = 1.0 / (P.nu * D * kc * kc + 1e-300);"),
+    (436, "stage(v,qv,RA[j],RB[j],dt,&u);"),
+    (438, "stage(u,q,RA[j],RB[j],dt);"),
+    (453, "double g1 = std::log(dn / dnorm);"),
+    (455, "rescale(u, v, dnorm / dn);"),
+    (458, "dt = std::min({P.cfl * dx / std::max(std::max(um, umv), 1e-12), P.dtmax, dt_visc});"),
 ]
 
 EXPECTED_VIS = [0.09, 0.065, 0.05, 0.04, 0.032, 0.025, 0.02, 0.015]
@@ -631,8 +670,30 @@ def verify_theorem3(summary: dict) -> None:
     return shells_map  # type: ignore[return-value]
 
 
+def load_and_verify_solve_cpp(
+    root: Path = ROOT,
+    expected: tuple[str, str] = EXPECTED_SOLVE_CPP,
+) -> str:
+    """Verify bundled auxiliary solver solve.cpp SHA-256 and Theorem 4 lines."""
+    rel, exp_sha = expected
+    p = root / rel
+    if not p.is_file():
+        raise AssertionError(f"Missing bundled solver {p}")
+    raw = p.read_bytes()
+    got_sha = hashlib.sha256(raw).hexdigest()
+    if got_sha != exp_sha:
+        raise AssertionError(f"{rel} SHA-256 mismatch: {got_sha} != {exp_sha}")
+    lines = raw.decode("utf-8").splitlines()
+    for lineno, snippet in EXPECTED_SOLVE_LINES:
+        if lineno < 1 or lineno > len(lines) or snippet not in lines[lineno - 1]:
+            raise AssertionError(f"{rel} line {lineno} missing expected code: {snippet!r}")
+    return got_sha
+
+
 def verify_theorem4(summary: dict, records: list[dict], shells_map: dict) -> None:
-    print("\n=== Theorem 4: solve.cpp Numerical Audit (2/3-Rule, RK3, lround) ===")
+    print("\n=== Theorem 4: Auxiliary solve.cpp Audit (SHA-256, Lines, 2/3-Rule, RK3, lround) ===")
+    solve_sha = load_and_verify_solve_cpp()
+    print(f"  solve.cpp verified: SHA-256={solve_sha}, {len(EXPECTED_SOLVE_LINES)}/{len(EXPECTED_SOLVE_LINES)} Theorem 4 line assertions OK")
     # 1. Dealiasing check
     for N in (12, 16):
         kc = exact_kc(N)
@@ -681,6 +742,8 @@ def verify_theorem4(summary: dict, records: list[dict], shells_map: dict) -> Non
     # Confirm dt = 0.04 across all 16 shards
     for idx, r in enumerate(records):
         assert abs(r["dt_last"] - 0.04) < 1e-12, f"Unexpected dt_last in shard {idx}"
+    summary["solve_cpp_sha256"] = solve_sha
+    summary["theorem4_solve_lines_checked"] = len(EXPECTED_SOLVE_LINES)
     summary["theorem4_rk3_zmin"] = s_zmin
     summary["theorem4_worst_stiffness"] = worst_z
 
@@ -826,7 +889,7 @@ def run_all() -> dict:
 
 
 def run_tamper_tests() -> None:
-    """Execute 6 substantive adversarial tamper tests; each must be rejected."""
+    """Execute 7 substantive adversarial tamper tests; each must be rejected."""
     import tempfile
 
     def expect_fail(name: str, fn) -> None:
@@ -837,7 +900,7 @@ def run_tamper_tests() -> None:
             return
         raise RuntimeError(f"TAMPER TEST FAILED TO REJECT: {name}")
 
-    print("=== Running 6 Adversarial Tamper Tests ===")
+    print("=== Running 7 Adversarial Tamper Tests ===")
     # 1. Corrupt archive SHA-256 (1-byte flip)
     def t1():
         with tempfile.TemporaryDirectory() as td:
@@ -892,7 +955,17 @@ def run_tamper_tests() -> None:
         check_all_finite(recs[0], "results_0")
     expect_fail("injected NaN in spectrum", t6)
 
-    print("ALL 6/6 TAMPER TESTS PASSED")
+    # 7. Corrupt bundled solve.cpp SHA-256 (1-byte flip)
+    def t7():
+        with tempfile.TemporaryDirectory() as td:
+            tp = Path(td)
+            b = bytearray((ROOT / "solve.cpp").read_bytes())
+            b[0] ^= 0x01
+            (tp / "solve.cpp").write_bytes(bytes(b))
+            load_and_verify_solve_cpp(tp)
+    expect_fail("solve.cpp SHA-256 1-byte flip", t7)
+
+    print("ALL 7/7 TAMPER TESTS PASSED")
 
 
 if __name__ == "__main__":
